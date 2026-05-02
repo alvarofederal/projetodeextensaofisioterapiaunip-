@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contexto Histórico da Dor — Timeline Interativa</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  h1 {
+    font-size: 2.8rem;
+    background: linear-gradient(90deg, #e94560, #f39c12, #e94560);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shine 3s linear infinite;
+    margin-bottom: 15px;
+  }
+  
+  .subtitle {
+    font-size: 1.2rem;
+    color: #a0a0c0;
+    font-style: italic;
+  }
+  
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+  
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    background: rgba(233, 69, 96, 0.2);
+    border: 2px solid #e94560;
+    color: #fff;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+  
+  .btn:hover, .btn.active {
+    background: #e94560;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+  }
+  
+  .timeline {
+    position: relative;
+    padding: 20px 0;
+  }
+  
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #e94560, #f39c12, #16c79a, #3498db, #9b59b6);
+    transform: translateX(-50%);
+    border-radius: 2px;
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+  }
+  
+  .event {
+    position: relative;
+    width: 50%;
+    padding: 20px 40px;
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: all 0.8s ease;
+  }
+  
+  .event.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  .event:nth-child(even) {
+    left: 50%;
+    transform: translateX(50px);
+  }
+  
+  .event:nth-child(even).visible {
+    transform: translateX(0);
+  }
+  
+  .event-content {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 15px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .event-content:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.03);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  
+  .event-content::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    width: 0;
+    height: 0;
+    border: 15px solid transparent;
+  }
+  
+  .event:nth-child(odd) .event-content::before {
+    right: -30px;
+    border-left-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .event:nth-child(even) .event-content::before {
+    left: -30px;
+    border-right-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .event-dot {
+    position: absolute;
+    top: 35px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e94560;
+    border: 4px solid #1a1a2e;
+    box-shadow: 0 0 0 4px #e94560, 0 0 20px #e94560;
+    z-index: 2;
+    animation: pulse 2s infinite;
+  }
+  
+  .event:nth-child(odd) .event-dot {
+    right: -52px;
+  }
+  
+  .event:nth-child(even) .event-dot {
+    left: -52px;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px currentColor, 0 0 20px currentColor; }
+    50% { box-shadow: 0 0 0 8px currentColor, 0 0 30px currentColor; }
+  }
+  
+  .period {
+    display: inline-block;
+    padding: 5px 15px;
+    background: linear-gradient(90deg, #e94560, #f39c12);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  .event-title {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  
+  .event-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+  
+  .event-description {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #d0d0e0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  
+  .event-content.expanded .event-description {
+    max-height: 500px;
+    margin-top: 10px;
+  }
+  
+  .event-summary {
+    font-size: 0.95rem;
+    color: #d0d0e0;
+    font-style: italic;
+  }
+  
+  .expand-hint {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #f39c12;
+    opacity: 0.8;
+  }
+  
+  /* Color coding by era */
+  .era-antiga .period { background: linear-gradient(90deg, #8e44ad, #9b59b6); }
+  .era-antiga .event-dot { background: #9b59b6; color: #9b59b6; }
+  
+  .era-grega .period { background: linear-gradient(90deg, #2980b9, #3498db); }
+  .era-grega .event-dot { background: #3498db; color: #3498db; }
+  
+  .era-medieval .period { background: linear-gradient(90deg, #6c5ce7, #a29bfe); }
+  .era-medieval .event-dot { background: #a29bfe; color: #a29bfe; }
+  
+  .era-renascimento .period { background: linear-gradient(90deg, #16c79a, #1abc9c); }
+  .era-renascimento .event-dot { background: #1abc9c; color: #1abc9c; }
+  
+  .era-moderna .period { background: linear-gradient(90deg, #f39c12, #e67e22); }
+  .era-moderna .event-dot { background: #f39c12; color: #f39c12; }
+  
+  .era-contemporanea .period { background: linear-gradient(90deg, #e94560, #c0392b); }
+  .era-contemporanea .event-dot { background: #e94560; color: #e94560; }
+  
+  @media (max-width: 768px) {
+    h1 { font-size: 2rem; }
+    .timeline::before { left: 30px; }
+    .event { width: 100%; padding-left: 70px; padding-right: 20px; }
+    .event:nth-child(even) { left: 0; }
+    .event:nth-child(odd) .event-dot,
+    .event:nth-child(even) .event-dot { left: 18px; }
+    .event:nth-child(odd) .event-content::before,
+    .event:nth-child(even) .event-content::before {
+      left: -30px;
+      right: auto;
+      border-left-color: transparent;
+      border-right-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+  
+  .progress-indicator {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    padding: 12px 20px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.9rem;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🩹 Contexto Histórico da Dor</h1>
+    <p class="subtitle">Da magia ao modelo biopsicossocial — uma jornada de milênios</p>
+  </header>
+  
+  <div class="controls">
+    <button class="btn active" data-filter="all">Todas as Eras</button>
+    <button class="btn" data-filter="era-antiga">Antiguidade</button>
+    <button class="btn" data-filter="era-grega">Grécia/Roma</button>
+    <button class="btn" data-filter="era-medieval">Idade Média</button>
+    <button class="btn" data-filter="era-renascimento">Renascimento</button>
+    <button class="btn" data-filter="era-moderna">Séc. XVIII-XIX</button>
+    <button class="btn" data-filter="era-contemporanea">Séc. XX-XXI</button>
+  </div>
+  
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<div class="progress-indicator" id="progress">
+  <span id="progressText">Role para explorar</span>
+</div>
+
+<script>
+const events = [
+  {
+    era: 'era-antiga',
+    period: 'Pré-História',
+    icon: '🗿',
+    title: 'Dor como Fenômeno Sobrenatural',
+    summary: 'Espíritos malignos, demônios e magia.',
+    description: 'Nas sociedades primitivas, a dor era atribuída à invasão do corpo por espíritos malignos ou fluidos mágicos. Xamãs e feiticeiros tratavam com rituais, amuletos e até trepanações (perfurações no crânio) para liberar o espírito causador do sofrimento.'
+  },
+  {
+    era: 'era-antiga',
+    period: '3000 a.C.',
+    icon: '𓂀',
+    title: 'Egito Antigo',
+    summary: 'O coração como centro da sensibilidade.',
+    description: 'Os egípcios acreditavam que a dor entrava pelo corpo através de canais conectados ao coração. O Papiro de Ebers (1550 a.C.) já descrevia o uso de ópio, salgueiro e outras plantas medicinais para alívio da dor.'
+  },
+  {
+    era: 'era-antiga',
+    period: '2000 a.C.',
+    icon: '☯️',
+    title: 'China e Índia Antigas',
+    summary: 'Equilíbrio energético e doshas.',
+    description: 'A medicina tradicional chinesa descrevia a dor como bloqueio do fluxo de energia (Qi) pelos meridianos — base filosófica da acupuntura. A medicina ayurvédica indiana associava a dor ao desequilíbrio dos doshas corporais.'
+  },
+  {
+    era: 'era-grega',
+    period: '460-370 a.C.',
+    icon: '⚕️',
+    title: 'Hipócrates',
+    summary: 'Teoria dos Quatro Humores.',
+    description: 'Rompeu com a visão mágico-religiosa e propôs que a dor resultava do desequilíbrio entre os quatro humores: sangue, fleuma, bile amarela e bile negra. Já defendia o uso da casca do salgueiro (rica em salicilatos — precursor da aspirina).'
+  },
+  {
+    era: 'era-grega',
+    period: '384-322 a.C.',
+    icon: '📜',
+    title: 'Aristóteles',
+    summary: 'A dor como emoção do coração.',
+    description: 'Considerava a dor uma EMOÇÃO, oposta ao prazer, sentida no coração (visão cardiocêntrica). Classificou-a junto com alegria e tristeza, e não entre os cinco sentidos. Sua influência durou mais de dois milênios.'
+  },
+  {
+    era: 'era-grega',
+    period: '129-216 d.C.',
+    icon: '🏛️',
+    title: 'Galeno',
+    summary: 'O cérebro como centro da dor.',
+    description: 'Médico romano que, com base em dissecções, defendeu que o cérebro — e não o coração — era o centro da sensibilidade, e que a dor era transmitida pelos nervos. Uma ideia revolucionária que só seria plenamente aceita séculos depois.'
+  },
+  {
+    era: 'era-medieval',
+    period: 'Séc. V-XV',
+    icon: '✝️',
+    title: 'Idade Média Cristã',
+    summary: 'Castigo divino e prova de fé.',
+    description: 'A dor recebe forte conotação religiosa: castigo pelos pecados, prova de fé e caminho de purificação. A própria palavra "dor" vem do latim poena (castigo). Em inglês, pain tem a mesma origem etimológica.'
+  },
+  {
+    era: 'era-medieval',
+    period: '980-1037',
+    icon: '📚',
+    title: 'Avicena',
+    summary: 'O Cânone da Medicina.',
+    description: 'No mundo islâmico, Avicena descreveu 15 tipos diferentes de dor em seu Cânone da Medicina, propondo tratamentos com ópio, frio, calor e massagens — preservando e expandindo o conhecimento greco-romano que a Europa havia perdido.'
+  },
+  {
+    era: 'era-renascimento',
+    period: '1452-1519',
+    icon: '🎨',
+    title: 'Leonardo da Vinci & Vesalius',
+    summary: 'Mapeando o sistema nervoso.',
+    description: 'O Renascimento retoma a dissecção anatômica. Leonardo e Vesalius mapearam o sistema nervoso com precisão inédita, mostrando os nervos conectando a periferia ao cérebro — confirmando visualmente as intuições de Galeno.'
+  },
+  {
+    era: 'era-renascimento',
+    period: '1664',
+    icon: '🔔',
+    title: 'René Descartes',
+    summary: 'Modelo mecanicista (corda e sino).',
+    description: 'Em L\'Homme, Descartes propôs o primeiro modelo mecanicista da dor: um sinal que viaja pelos nervos até o cérebro, como puxar uma corda que toca um sino. Inaugurou o dualismo mente-corpo, dominando o pensamento médico por quase 300 anos.'
+  },
+  {
+    era: 'era-moderna',
+    period: '1806',
+    icon: '💊',
+    title: 'Isolamento da Morfina',
+    summary: 'Sertürner revoluciona a analgesia.',
+    description: 'O farmacêutico alemão Friedrich Sertürner isola a morfina a partir do ópio — o primeiro alcaloide puro isolado da história. Nomeada em homenagem a Morfeu, deus grego dos sonhos, revolucionou o tratamento da dor.'
+  },
+  {
+    era: 'era-moderna',
+    period: '1846',
+    icon: '🏥',
+    title: 'Anestesia Cirúrgica',
+    summary: 'Morton e o éter mudam a medicina.',
+    description: 'William Morton realiza a primeira cirurgia pública sob anestesia com éter em Boston. Pela primeira vez, cirurgias podiam ser realizadas sem sofrimento — um marco civilizatório da medicina moderna.'
+  },
+  {
+    era: 'era-moderna',
+    period: 'Séc. XIX',
+    icon: '🔬',
+    title: 'Teorias Fisiológicas',
+    summary: 'Especificidade vs. Intensidade.',
+    description: 'Surgem teorias concorrentes: a Teoria da Especificidade (Müller, Von Frey) — existiriam receptores específicos para dor (nociceptores); a Teoria da Intensidade (Goldscheider) — dor seria estimulação excessiva de receptores táteis; e a Teoria do Padrão.'
+  },
+  {
+    era: 'era-contemporanea',
+    period: '1965',
+    icon: '🚪',
+    title: 'Teoria das Comportas',
+    summary: 'Melzack & Wall revolucionam tudo.',
+    description: 'MARCO HISTÓRICO: Ronald Melzack e Patrick Wall propõem que a medula espinhal possui um "portão" que modula a passagem dos sinais de dor, e que fatores cognitivos, emocionais e descendentes do cérebro podem abrir ou fechar esse portão. Explica pela primeira vez, de forma fisiológica, a influência da atenção, humor e cultura sobre a dor.'
+  },
+  {
+    era: 'era-contemporanea',
+    period: '1973',
+    icon: '🌐',
+    title: 'Fundação da IASP',
+    summary: 'Associação Internacional para Estudo da Dor.',
+    description: 'A International Association for the Study of Pain (IASP) é fundada, unificando pesquisadores do mundo todo. Passa a ser a referência global para definições, classificações e diretrizes sobre dor.'
+  },
+  {
+    era: 'era-contemporanea',
+    period: '1979',
+    icon: '📖',
+    title: 'Primeira Definição Oficial',
+    summary: 'IASP padroniza o conceito de dor.',
+    description: 'A IASP publica a primeira definição formal moderna de dor: "experiência sensorial e emocional desagradável associada a dano tecidual real ou potencial, ou descrita nesses termos". Marco da padronização científica.'
+  },
+  {
+    era: 'era-contemporanea',
+    period: '1990',
+    icon: '🧠',
+    title: 'Teoria da Neuromatriz',
+    summary: 'Melzack expande a compreensão.',
+    description: 'Ronald Melzack propõe a Teoria da Neuromatriz: a dor é produto de uma rede neural ampla e distribuída no cérebro — não de uma única via. Explica fenômenos como dor fantasma e dor crônica sem lesão evidente.'
+  },
+  {
+    era: 'era-contemporanea',
+    period: '2020',
+    icon: '🌟',
+    title: 'Nova Definição da IASP',
+    summary: 'Modelo biopsicossocial consolidado.',
+    description: 'A IASP atualiza a definição de dor para incorporar a visão biopsicossocial integrada: aspectos biológicos (nociceptores, vias neurais), psicológicos (emoção, atenção, memória) e sociais/culturais (significado, contexto) se combinam para produzir a experiência dolorosa.'
+  }
+];
+
+const timeline = document.getElementById('timeline');
+
+events.forEach((event, index) => {
+  const eventEl = document.createElement('div');
+  eventEl.className = `event ${event.era}`;
+  eventEl.dataset.era = event.era;
+  eventEl.innerHTML = `
+    <div class="event-dot"></div>
+    <div class="event-content">
+      <span class="event-icon">${event.icon}</span>
+      <span class="period">${event.period}</span>
+      <h3 class="event-title">${event.title}</h3>
+      <p class="event-summary">${event.summary}</p>
+      <p class="event-description">${event.description}</p>
+      <span class="expand-hint">▼ Clique para saber mais</span>
+    </div>
+  `;
+  timeline.appendChild(eventEl);
+});
+
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.event').forEach(event => {
+  observer.observe(event);
+});
+
+// Click to expand
+document.querySelectorAll('.event-content').forEach(content => {
+  content.addEventListener('click', () => {
+    content.classList.toggle('expanded');
+    const hint = content.querySelector('.expand-hint');
+    hint.textContent = content.classList.contains('expanded') 
+      ? '▲ Clique para recolher' 
+      : '▼ Clique para saber mais';
+  });
+});
+
+// Filter buttons
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.event').forEach(event => {
+      if (filter === 'all' || event.dataset.era === filter) {
+        event.style.display = 'block';
+        setTimeout(() => event.classList.add('visible'), 50);
+      } else {
+        event.style.display = 'none';
+      }
+    });
+  });
+});
+
+// Progress indicator
+window.addEventListener('scroll', () => {
+  const scrollPercent = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  const progressText = document.getElementById('progressText');
+  if (scrollPercent < 5) progressText.textContent = '📜 Início da jornada';
+  else if (scrollPercent < 25) progressText.textContent = '🏺 Antiguidade';
+  else if (scrollPercent < 45) progressText.textContent = '⚕️ Era Greco-Romana';
+  else if (scrollPercent < 60) progressText.textContent = '✝️ Idade Média';
+  else if (scrollPercent < 75) progressText.textContent = '🔬 Era Moderna';
+  else if (scrollPercent < 95) progressText.textContent = '🧠 Era Contemporânea';
+  else progressText.textContent = '🌟 Modelo Biopsicossocial';
+});
+</script>
+</body>
+</html>
